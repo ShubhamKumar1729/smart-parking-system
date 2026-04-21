@@ -1,0 +1,296 @@
+/* ============================================
+   GUARD DASHBOARD SPECIFIC STYLES
+   ============================================ */
+
+/* ── Scan Panel ── */
+.scan-panel {
+  background: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-100);
+  overflow: hidden;
+}
+
+.scan-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-100);
+}
+
+/* ── Manual Input Area ── */
+.manual-input-area {
+  padding: 1.5rem;
+}
+
+.booking-id-input-group {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.booking-id-input-group .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* ── QR Scanner Area ── */
+.qr-scan-area {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.qr-viewport {
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  border: 3px solid var(--primary);
+  position: relative;
+  background: var(--gray-900);
+}
+
+.qr-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--gray-400);
+  gap: 1rem;
+}
+
+.qr-placeholder-icon { font-size: 3rem; opacity: 0.6; }
+
+/* QR scan corners */
+.qr-corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.qr-corners::before,
+.qr-corners::after {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--primary-light);
+}
+
+.qr-corners::before {
+  top: 10px;
+  left: 10px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 4px 0 0 0;
+}
+
+.qr-corners::after {
+  bottom: 10px;
+  right: 10px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 4px 0;
+}
+
+/* Scanning line animation */
+.scan-line {
+  position: absolute;
+  left: 5%;
+  width: 90%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
+  animation: scanMove 2.5s linear infinite;
+  display: none;
+}
+
+.scanning .scan-line { display: block; }
+
+@keyframes scanMove {
+  0%   { top: 10%; }
+  50%  { top: 85%; }
+  100% { top: 10%; }
+}
+
+/* ── Booking Result Card ── */
+.booking-result-card {
+  background: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-100);
+  overflow: hidden;
+  margin-top: 1.5rem;
+}
+
+.result-header {
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.result-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-indicator.pending   { background: var(--warning); }
+.status-indicator.active    { background: var(--success); animation: pulse 2s infinite; }
+.status-indicator.completed { background: var(--gray-400); }
+.status-indicator.cancelled { background: var(--danger); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.7; transform: scale(1.2); }
+}
+
+.result-body { padding: 1.2rem 1.5rem; }
+
+.result-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.result-info-label {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+.result-info-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.result-actions {
+  padding: 1rem 1.5rem;
+  background: var(--gray-50);
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ── Check-in / Check-out Success Banner ── */
+.action-success-banner {
+  padding: 1.2rem 1.5rem;
+  border-radius: var(--border-radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  animation: slideDown 0.3s ease;
+}
+
+.action-success-banner.checkin-success {
+  background: var(--success-bg);
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.action-success-banner.checkout-success {
+  background: var(--info-bg);
+  border: 1px solid #93c5fd;
+  color: #1e40af;
+}
+
+.banner-icon { font-size: 1.8rem; }
+.banner-title  { font-weight: 700; font-size: 0.95rem; }
+.banner-detail { font-size: 0.85rem; opacity: 0.8; margin-top: 0.2rem; }
+
+@keyframes slideDown {
+  from { transform: translateY(-10px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+
+/* ── Active Vehicles Table ── */
+.active-vehicle-row td:first-child { font-weight: 700; }
+
+.duration-badge {
+  background: var(--warning-bg);
+  color: #92400e;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+}
+
+/* ── Guard Stats ── */
+.guard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.guard-stat-card {
+  background: var(--white);
+  border-radius: var(--border-radius);
+  padding: 1.2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-100);
+}
+
+.guard-stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--gray-900);
+  line-height: 1;
+}
+
+.guard-stat-label {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  margin-top: 0.3rem;
+}
+
+/* ── Fee Breakdown ── */
+.fee-breakdown {
+  background: linear-gradient(135deg, #1e40af 0%, var(--primary) 100%);
+  border-radius: var(--border-radius-sm);
+  padding: 1.2rem;
+  color: var(--white);
+  text-align: center;
+}
+
+.fee-breakdown .fee-amount {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.fee-breakdown .fee-label {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+  .guard-stats { grid-template-columns: repeat(3, 1fr); }
+  .result-info-grid { grid-template-columns: 1fr; }
+  .booking-id-input-group { flex-direction: column; }
+}
+
+@media (max-width: 480px) {
+  .guard-stats {
+    grid-template-columns: 1fr;
+  }
+  .result-actions { flex-direction: column; }
+}

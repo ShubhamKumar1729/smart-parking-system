@@ -1,0 +1,242 @@
+/* ============================================
+   ADMIN DASHBOARD SPECIFIC STYLES
+   ============================================ */
+
+/* ── Slot Grid ── */
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.slot-card {
+  border-radius: var(--border-radius-sm);
+  padding: 1rem;
+  text-align: center;
+  border: 2px solid transparent;
+  cursor: default;
+  transition: var(--transition);
+  position: relative;
+}
+
+.slot-card.available {
+  background: var(--success-bg);
+  border-color: #a7f3d0;
+}
+
+.slot-card.occupied {
+  background: var(--danger-bg);
+  border-color: #fca5a5;
+}
+
+.slot-card.reserved {
+  background: var(--warning-bg);
+  border-color: #fcd34d;
+}
+
+.slot-card.maintenance {
+  background: var(--gray-100);
+  border-color: var(--gray-300);
+}
+
+.slot-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.slot-number {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+
+.slot-type {
+  font-size: 0.7rem;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.slot-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: 0.4rem auto 0;
+}
+
+.slot-status-dot.available  { background: var(--success); }
+.slot-status-dot.occupied   { background: var(--danger); }
+.slot-status-dot.reserved   { background: var(--warning); }
+.slot-status-dot.maintenance{ background: var(--gray-400); }
+
+/* ── Slot Filter Bar ── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-100);
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--gray-200);
+  background: var(--white);
+  color: var(--gray-600);
+  transition: var(--transition);
+}
+
+.filter-chip:hover,
+.filter-chip.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-bg);
+}
+
+/* ── Revenue Card ── */
+.revenue-card {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--white);
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+}
+
+.revenue-card .revenue-amount {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.revenue-card p { color: rgba(255,255,255,0.75); }
+
+/* ── User Table Actions ── */
+.action-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: var(--transition);
+  background: none;
+}
+
+.btn-icon.edit {
+  color: var(--info);
+  border-color: var(--info-bg);
+  background: var(--info-bg);
+}
+.btn-icon.edit:hover { background: var(--info); color: var(--white); }
+
+.btn-icon.delete {
+  color: var(--danger);
+  border-color: var(--danger-bg);
+  background: var(--danger-bg);
+}
+.btn-icon.delete:hover { background: var(--danger); color: var(--white); }
+
+.btn-icon.view {
+  color: var(--success);
+  border-color: var(--success-bg);
+  background: var(--success-bg);
+}
+.btn-icon.view:hover { background: var(--success); color: var(--white); }
+
+/* ── Search Bar ── */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--white);
+  border: 2px solid var(--gray-200);
+  border-radius: var(--border-radius-sm);
+  padding: 0.5rem 1rem;
+  transition: var(--transition);
+  max-width: 300px;
+}
+
+.search-bar:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+}
+
+.search-bar input {
+  border: none;
+  outline: none;
+  font-size: 0.875rem;
+  color: var(--gray-800);
+  background: transparent;
+  width: 100%;
+}
+
+.search-bar input::placeholder { color: var(--gray-400); }
+
+/* ── Add Slot Modal Specific ── */
+.slot-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.slot-preview {
+  text-align: center;
+  padding: 1.5rem;
+  background: var(--gray-50);
+  border-radius: var(--border-radius-sm);
+  border: 2px dashed var(--gray-300);
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--gray-200);
+  margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+  padding: 0.75rem 1.25rem;
+  background: none;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  cursor: pointer;
+  position: relative;
+  transition: var(--transition);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tab-btn:hover { color: var(--gray-700); }
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+@media (max-width: 768px) {
+  .slots-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .slot-form-grid { grid-template-columns: 1fr; }
+  .search-bar { max-width: 100%; }
+}

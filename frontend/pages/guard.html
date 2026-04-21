@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guard Dashboard – Smart Parking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- QR Scanner Library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/guard.css" />
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🛡️</div>
+      <div class="sidebar-brand">
+        SmartPark
+        <span>Guard Panel</span>
+      </div>
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="d-flex align-center gap-1">
+        <div class="profile-avatar avatar-guard" id="guardAvatar">G</div>
+        <div class="profile-info">
+          <div class="profile-name" id="guardName">Guard</div>
+          <div class="profile-email" id="guardEmail">guard@parking.com</div>
+          <span class="role-badge guard">🛡️ Guard</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Operations</div>
+      <button class="nav-item active" onclick="showPage('scan')">
+        <span class="nav-icon"><i class="fas fa-qrcode"></i></span>
+        Check-In / Check-Out
+      </button>
+      <button class="nav-item" onclick="showPage('active')">
+        <span class="nav-icon"><i class="fas fa-car"></i></span>
+        Active Vehicles
+        <span class="nav-badge" id="activeCount">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('completed')">
+        <span class="nav-icon"><i class="fas fa-check-double"></i></span>
+        Completed
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="page-title">
+          <h2 id="pageTitle">Check-In / Check-Out</h2>
+          <p id="pageSubtitle">Scan QR or enter Booking ID</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="topbarTime"></span>
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ═══ SCAN / CHECK-IN/OUT PAGE ═══ -->
+      <section class="page-section active" id="page-scan">
+
+        <!-- Guard Stats -->
+        <div class="guard-stats">
+          <div class="guard-stat-card">
+            <div class="guard-stat-value" id="gStatActive">0</div>
+            <div class="guard-stat-label">🚗 Currently Parked</div>
+          </div>
+          <div class="guard-stat-card">
+            <div class="guard-stat-value" id="gStatCompleted">0</div>
+            <div class="guard-stat-label">✅ Completed Today</div>
+          </div>
+          <div class="guard-stat-card">
+            <div class="guard-stat-value" id="gStatRevenue">₹0</div>
+            <div class="guard-stat-label">💰 Revenue Today</div>
+          </div>
+        </div>
+
+        <!-- Scan Panel -->
+        <div class="scan-panel">
+          <div class="scan-tabs">
+            <button class="btn btn-primary btn-sm" id="tabManual" onclick="switchTab('manual')">
+              <i class="fas fa-keyboard"></i> Manual Entry
+            </button>
+            <button class="btn btn-outline btn-sm" id="tabScan" onclick="switchTab('qr')">
+              <i class="fas fa-qrcode"></i> Scan QR Code
+            </button>
+          </div>
+
+          <!-- Manual Entry -->
+          <div id="tabManualContent">
+            <div class="manual-input-area">
+              <div class="booking-id-input-group">
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Enter Booking ID</label>
+                  <div class="input-icon-group">
+                    <i class="fas fa-hashtag input-icon"></i>
+                    <input type="text" id="bookingIdInput" class="form-control"
+                      placeholder="e.g. BK-2024-00001"
+                      style="text-transform:uppercase;letter-spacing:.05em;font-family:monospace;font-size:1rem"
+                      onkeydown="if(event.key==='Enter')validateBookingId()" />
+                  </div>
+                </div>
+                <button class="btn btn-primary" onclick="validateBookingId()" style="height:44px;margin-top:1.6rem">
+                  <i class="fas fa-search"></i> Find
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- QR Scan -->
+          <div id="tabScanContent" style="display:none">
+            <div class="qr-scan-area">
+              <div class="qr-viewport" id="qrViewport">
+                <!-- QR Scanner renders here -->
+                <div id="qrReader" style="width:100%;height:100%"></div>
+
+                <!-- Placeholder before scan starts -->
+                <div class="qr-placeholder" id="qrPlaceholder">
+                  <div class="qr-placeholder-icon">📷</div>
+                  <p>Click button to start camera</p>
+                </div>
+
+                <!-- Scan line animation -->
+                <div class="scan-line" id="scanLine"></div>
+
+                <!-- Corner decorations -->
+                <div class="qr-corners"></div>
+              </div>
+
+              <div style="margin-top:1rem;display:flex;gap:.75rem;justify-content:center">
+                <button class="btn btn-primary" id="startScanBtn" onclick="startQRScanner()">
+                  <i class="fas fa-camera"></i> Start Camera
+                </button>
+                <button class="btn btn-ghost" id="stopScanBtn" onclick="stopQRScanner()" style="display:none">
+                  <i class="fas fa-stop"></i> Stop
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Result Card (shown after validation) -->
+        <div class="booking-result-card hidden" id="bookingResultCard">
+          <div class="result-header">
+            <div class="result-status">
+              <div class="status-indicator" id="resultStatusDot"></div>
+              <span id="resultStatus" style="font-weight:600;font-size:.9rem">Status</span>
+            </div>
+            <div class="booking-id" id="resultBookingId">BK-0000-00000</div>
+            <button class="btn btn-ghost btn-sm" onclick="resetBookingCard()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <div class="result-body">
+            <div class="result-info-grid">
+              <div class="result-info-item">
+                <div class="result-info-label">Vehicle</div>
+                <div class="result-info-value" id="resultVehicle">–</div>
+              </div>
+              <div class="result-info-item">
+                <div class="result-info-label">Slot</div>
+                <div class="result-info-value" id="resultSlot">–</div>
+              </div>
+              <div class="result-info-item">
+                <div class="result-info-label">User</div>
+                <div class="result-info-value" id="resultUser">–</div>
+              </div>
+              <div class="result-info-item">
+                <div class="result-info-label">Phone</div>
+                <div class="result-info-value" id="resultPhone">–</div>
+              </div>
+              <div class="result-info-item">
+                <div class="result-info-label">Scheduled Entry</div>
+                <div class="result-info-value" id="resultEntry">–</div>
+              </div>
+              <div class="result-info-item">
+                <div class="result-info-label">Scheduled Exit</div>
+                <div class="result-info-value" id="resultExit">–</div>
+              </div>
+            </div>
+
+            <!-- Action Success Banner -->
+            <div id="actionBanner" style="display:none"></div>
+          </div>
+
+          <div class="result-actions" id="resultActions">
+            <button class="btn btn-success" id="checkInBtn" onclick="performCheckIn()">
+              <i class="fas fa-sign-in-alt"></i> Check In Vehicle
+            </button>
+            <button class="btn btn-danger" id="checkOutBtn" onclick="performCheckOut()" style="display:none">
+              <i class="fas fa-sign-out-alt"></i> Check Out Vehicle
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ═══ ACTIVE VEHICLES PAGE ═══ -->
+      <section class="page-section" id="page-active">
+        <div class="card">
+          <div class="card-header">
+            <h3>🚗 Active Vehicles</h3>
+            <button class="btn btn-outline btn-sm" onclick="loadActiveVehicles()">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Vehicle</th>
+                  <th>Slot</th>
+                  <th>User</th>
+                  <th>Entry Time</th>
+                  <th>Duration</th>
+                  <th>Est. Fee</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="activeVehiclesTable">
+                <tr><td colspan="8">
+                  <div class="loading-overlay"><div class="spinner"></div></div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ COMPLETED PAGE ═══ -->
+      <section class="page-section" id="page-completed">
+        <div class="card">
+          <div class="card-header">
+            <h3>✅ Completed Bookings</h3>
+            <button class="btn btn-outline btn-sm" onclick="loadCompletedBookings()">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Vehicle</th>
+                  <th>Slot</th>
+                  <th>User</th>
+                  <th>Entry</th>
+                  <th>Exit</th>
+                  <th>Duration</th>
+                  <th>Fee</th>
+                </tr>
+              </thead>
+              <tbody id="completedBookingsTable">
+                <tr><td colspan="8">
+                  <div class="loading-overlay"><div class="spinner"></div></div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="../js/utils.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/pages/guardDashboard.js"></script>
+</body>
+</html>

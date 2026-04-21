@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – Smart Parking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🚗</div>
+      <div class="sidebar-brand">
+        SmartPark
+        <span>Admin Panel</span>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="sidebar-profile">
+      <div class="d-flex align-center gap-1">
+        <div class="profile-avatar avatar-admin" id="adminAvatar">A</div>
+        <div class="profile-info">
+          <div class="profile-name" id="adminName">Admin</div>
+          <div class="profile-email" id="adminEmail">admin@parking.com</div>
+          <span class="role-badge admin">⚙️ Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>
+        Dashboard
+      </button>
+
+      <div class="nav-section-title">Management</div>
+      <button class="nav-item" onclick="showPage('slots')">
+        <span class="nav-icon"><i class="fas fa-parking"></i></span>
+        Parking Slots
+      </button>
+      <button class="nav-item" onclick="showPage('bookings')">
+        <span class="nav-icon"><i class="fas fa-ticket-alt"></i></span>
+        All Bookings
+      </button>
+      <button class="nav-item" onclick="showPage('users')">
+        <span class="nav-icon"><i class="fas fa-users"></i></span>
+        Users & Guards
+      </button>
+
+      <div class="nav-section-title">Analytics</div>
+      <button class="nav-item" onclick="showPage('revenue')">
+        <span class="nav-icon"><i class="fas fa-rupee-sign"></i></span>
+        Revenue Report
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="page-title">
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="pageSubtitle">Overview of all operations</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="topbarTime"></span>
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-content">
+
+      <!-- ═══ DASHBOARD PAGE ═══ -->
+      <section class="page-section active" id="page-dashboard">
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-parking"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTotalSlots">–</div>
+              <div class="stat-label">Total Slots</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statAvailable">–</div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-car"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statOccupied">–</div>
+              <div class="stat-label">Occupied</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-ticket-alt"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTotalBookings">–</div>
+              <div class="stat-label">Total Bookings</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTotalUsers">–</div>
+              <div class="stat-label">Registered Users</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTotalRevenue">–</div>
+              <div class="stat-label">Total Revenue</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue + Recent -->
+        <div class="grid-2">
+
+          <!-- Revenue Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h3>💰 Revenue Summary</h3>
+            </div>
+            <div class="card-body">
+              <div class="revenue-card" style="margin-bottom:1rem">
+                <p>Total Revenue</p>
+                <div class="revenue-amount" id="revTotal">₹0</div>
+              </div>
+              <div class="stats-grid" style="grid-template-columns:1fr 1fr;gap:.75rem;margin:0">
+                <div class="stat-card" style="padding:.9rem">
+                  <div class="stat-info">
+                    <div class="stat-value" style="font-size:1.2rem" id="revToday">₹0</div>
+                    <div class="stat-label">Today</div>
+                  </div>
+                </div>
+                <div class="stat-card" style="padding:.9rem">
+                  <div class="stat-info">
+                    <div class="stat-value" style="font-size:1.2rem" id="revMonth">₹0</div>
+                    <div class="stat-label">This Month</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h3>📊 Booking Status</h3>
+            </div>
+            <div class="card-body">
+              <div id="bookingStatusList">
+                <div class="loading-overlay"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3>🕐 Recent Bookings</h3>
+            <button class="btn btn-outline btn-sm" onclick="showPage('bookings')">
+              View All
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>User</th>
+                  <th>Slot</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentBookingsTable">
+                <tr><td colspan="5" class="text-center">
+                  <div class="loading-overlay"><div class="spinner"></div></div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ SLOTS PAGE ═══ -->
+      <section class="page-section" id="page-slots">
+        <div class="card">
+          <div class="card-header">
+            <h3>🅿️ Parking Slots</h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddSlotModal()">
+              <i class="fas fa-plus"></i> Add Slot
+            </button>
+          </div>
+          <div class="filter-bar">
+            <span style="font-size:.85rem;font-weight:600;color:var(--gray-600)">Filter:</span>
+            <button class="filter-chip active" onclick="filterSlots('', this)">All</button>
+            <button class="filter-chip" onclick="filterSlots('available', this)">Available</button>
+            <button class="filter-chip" onclick="filterSlots('occupied', this)">Occupied</button>
+            <button class="filter-chip" onclick="filterSlots('reserved', this)">Reserved</button>
+            <button class="filter-chip" onclick="filterSlots('maintenance', this)">Maintenance</button>
+          </div>
+          <div class="slots-grid" id="slotsGrid">
+            <div class="loading-overlay" style="grid-column:1/-1">
+              <div class="spinner"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ BOOKINGS PAGE ═══ -->
+      <section class="page-section" id="page-bookings">
+        <div class="card">
+          <div class="card-header">
+            <h3>🎫 All Bookings</h3>
+            <div class="d-flex gap-1">
+              <select class="form-control" style="width:auto;padding:.4rem .8rem;font-size:.85rem"
+                id="bookingStatusFilter" onchange="filterBookings()">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>User</th>
+                  <th>Slot</th>
+                  <th>Vehicle</th>
+                  <th>Status</th>
+                  <th>Fee</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="allBookingsTable">
+                <tr><td colspan="7" class="text-center">
+                  <div class="loading-overlay"><div class="spinner"></div></div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="card-footer d-flex justify-between align-center">
+            <span id="bookingsPaginationInfo" class="text-muted" style="font-size:.85rem"></span>
+            <div class="d-flex gap-1">
+              <button class="btn btn-ghost btn-sm" id="bookingsPrevBtn" onclick="changeBookingsPage(-1)">
+                <i class="fas fa-chevron-left"></i> Prev
+              </button>
+              <button class="btn btn-ghost btn-sm" id="bookingsNextBtn" onclick="changeBookingsPage(1)">
+                Next <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ USERS PAGE ═══ -->
+      <section class="page-section" id="page-users">
+        <div class="card">
+          <div class="card-header">
+            <h3>👥 Users & Guards</h3>
+            <div class="d-flex gap-1 flex-wrap">
+              <div class="search-bar">
+                <i class="fas fa-search" style="color:var(--gray-400)"></i>
+                <input type="text" id="userSearch" placeholder="Search name or email..."
+                  oninput="searchUsers()" />
+              </div>
+              <select class="form-control" style="width:auto;padding:.4rem .8rem;font-size:.85rem"
+                id="userRoleFilter" onchange="filterUsers()">
+                <option value="">All Roles</option>
+                <option value="user">Users</option>
+                <option value="guard">Guards</option>
+                <option value="admin">Admins</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="openCreateUserModal()">
+                <i class="fas fa-user-plus"></i> Add User
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable">
+                <tr><td colspan="7" class="text-center">
+                  <div class="loading-overlay"><div class="spinner"></div></div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer d-flex justify-between align-center">
+            <span id="usersPaginationInfo" class="text-muted" style="font-size:.85rem"></span>
+            <div class="d-flex gap-1">
+              <button class="btn btn-ghost btn-sm" id="usersPrevBtn" onclick="changeUsersPage(-1)">
+                <i class="fas fa-chevron-left"></i> Prev
+              </button>
+              <button class="btn btn-ghost btn-sm" id="usersNextBtn" onclick="changeUsersPage(1)">
+                Next <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ REVENUE PAGE ═══ -->
+      <section class="page-section" id="page-revenue">
+        <div class="card">
+          <div class="card-header">
+            <h3>💹 Revenue Report</h3>
+            <select class="form-control" style="width:auto;padding:.4rem .8rem;font-size:.85rem"
+              id="revenuePeriod" onchange="loadRevenueReport()">
+              <option value="daily">Daily</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div id="revenueTable">
+              <div class="loading-overlay"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+</div><!-- /dashboard-layout -->
+
+<!-- ═══ ADD SLOT MODAL ═══ -->
+<div class="modal-overlay hidden" id="addSlotModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="slotModalTitle">➕ Add New Slot</h3>
+      <button class="modal-close" onclick="closeAddSlotModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="slot-form-grid">
+        <div class="form-group">
+          <label class="form-label">Slot Number *</label>
+          <input type="text" id="slotNumber" class="form-control"
+            placeholder="e.g. A-01" style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Floor</label>
+          <input type="text" id="slotFloor" class="form-control" placeholder="Ground" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Section</label>
+          <input type="text" id="slotSection" class="form-control"
+            placeholder="A" style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select id="slotType" class="form-control">
+            <option value="four-wheeler">Four Wheeler</option>
+            <option value="two-wheeler">Two Wheeler</option>
+            <option value="heavy-vehicle">Heavy Vehicle</option>
+            <option value="ev">EV</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price / Hour (₹)</label>
+          <input type="number" id="slotPrice" class="form-control" value="50" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="slotStatus" class="form-control">
+            <option value="available">Available</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+      </div>
+      <!-- Features -->
+      <div class="form-group">
+        <label class="form-label">Features</label>
+        <div class="d-flex gap-2 flex-wrap">
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.875rem;cursor:pointer">
+            <input type="checkbox" id="featCovered" /> Covered
+          </label>
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.875rem;cursor:pointer">
+            <input type="checkbox" id="featEV" /> EV Charging
+          </label>
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.875rem;cursor:pointer">
+            <input type="checkbox" id="featHandicap" /> Accessible
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAddSlotModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSlot()" id="saveSlotBtn">
+        <i class="fas fa-save"></i> Save Slot
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CREATE USER MODAL ═══ -->
+<div class="modal-overlay hidden" id="createUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>👤 Create New User</h3>
+      <button class="modal-close" onclick="closeCreateUserModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" id="newUserName" class="form-control" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <select id="newUserRole" class="form-control">
+            <option value="user">User</option>
+            <option value="guard">Guard</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" id="newUserEmail" class="form-control" placeholder="john@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input type="password" id="newUserPassword" class="form-control" placeholder="Min. 6 chars" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="tel" id="newUserPhone" class="form-control" placeholder="9876543210" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCreateUserModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createUser()">
+        <i class="fas fa-user-plus"></i> Create User
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="../js/utils.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/pages/adminDashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard – Smart Parking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/user.css" />
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🚗</div>
+      <div class="sidebar-brand">
+        SmartPark
+        <span>User Portal</span>
+      </div>
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="d-flex align-center gap-1">
+        <div class="profile-avatar avatar-user" id="userAvatar">U</div>
+        <div class="profile-info">
+          <div class="profile-name" id="userName">User</div>
+          <div class="profile-email" id="userEmail">user@parking.com</div>
+          <span class="role-badge user">👤 User</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Parking</div>
+      <button class="nav-item active" onclick="showPage('home')">
+        <span class="nav-icon"><i class="fas fa-home"></i></span>
+        My Parking
+      </button>
+      <button class="nav-item" onclick="showPage('book')">
+        <span class="nav-icon"><i class="fas fa-plus-circle"></i></span>
+        Book a Slot
+      </button>
+      <button class="nav-item" onclick="showPage('history')">
+        <span class="nav-icon"><i class="fas fa-history"></i></span>
+        Booking History
+      </button>
+
+      <div class="nav-section-title">Account</div>
+      <button class="nav-item" onclick="showPage('profile')">
+        <span class="nav-icon"><i class="fas fa-user-circle"></i></span>
+        My Profile
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="page-title">
+          <h2 id="pageTitle">My Parking</h2>
+          <p id="pageSubtitle">Your current booking status</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="topbarTime"></span>
+        <button class="btn btn-primary btn-sm" onclick="showPage('book')">
+          <i class="fas fa-plus"></i> New Booking
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ═══ HOME PAGE ═══ -->
+      <section class="page-section active" id="page-home">
+
+        <!-- Current/Active Booking -->
+        <div id="activeBookingSection">
+          <div class="loading-overlay"><div class="spinner"></div><p>Loading...</p></div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid mt-4">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-ticket-alt"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statMyTotal">0</div>
+              <div class="stat-label">Total Bookings</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statMyCompleted">0</div>
+              <div class="stat-label">Completed</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statMyPending">0</div>
+              <div class="stat-label">Pending</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statMySpent">₹0</div>
+              <div class="stat-label">Total Spent</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ BOOK PAGE ═══ -->
+      <section class="page-section" id="page-book">
+        <div class="grid-2">
+
+          <!-- Booking Form -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🅿️ Book a Parking Slot</h3>
+            </div>
+            <div class="card-body">
+              <form id="bookingForm" novalidate>
+
+                <div class="form-group">
+                  <label class="form-label">Vehicle Number *</label>
+                  <div class="input-icon-group">
+                    <i class="fas fa-car input-icon"></i>
+                    <input type="text" id="bookVehicle" class="form-control"
+                      placeholder="MH12AB1234" style="text-transform:uppercase" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Vehicle Type</label>
+                  <select id="bookVehicleType" class="form-control" onchange="loadAvailableSlots()">
+                    <option value="four-wheeler">🚗 Four Wheeler</option>
+                    <option value="two-wheeler">🏍️ Two Wheeler</option>
+                    <option value="heavy-vehicle">🚛 Heavy Vehicle</option>
+                    <option value="ev">⚡ Electric Vehicle (EV)</option>
+                  </select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Entry Date & Time *</label>
+                    <input type="datetime-local" id="bookEntry" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Exit Date & Time *</label>
+                    <input type="datetime-local" id="bookExit" class="form-control" required />
+                  </div>
+                </div>
+
+                <!-- Fee Estimate -->
+                <div class="fee-summary" id="feeEstimate" style="display:none">
+                  <div class="fee-row">
+                    <span>Slot</span>
+                    <span id="feeSlot">–</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Duration</span>
+                    <span id="feeDuration">–</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Rate</span>
+                    <span id="feeRate">–</span>
+                  </div>
+                  <div class="fee-row total">
+                    <span>Estimated Total</span>
+                    <span id="feeTotal">₹0</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Selected Slot</label>
+                  <div id="selectedSlotDisplay" style="padding:.75rem;background:var(--gray-50);
+                    border-radius:var(--border-radius-sm);border:2px dashed var(--gray-300);
+                    text-align:center;color:var(--gray-500);font-size:.875rem">
+                    No slot selected. Choose from the list →
+                  </div>
+                  <input type="hidden" id="selectedSlotId" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="bookBtn">
+                  <i class="fas fa-parking"></i> Confirm Booking
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Available Slots -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🟢 Available Slots</h3>
+              <button class="btn btn-outline btn-sm" onclick="loadAvailableSlots()">
+                <i class="fas fa-sync-alt"></i>
+              </button>
+            </div>
+            <div class="card-body" style="padding:.75rem">
+              <div class="slot-selector-grid" id="availableSlotsGrid">
+                <div class="loading-overlay" style="grid-column:1/-1">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ HISTORY PAGE ═══ -->
+      <section class="page-section" id="page-history">
+        <div class="section-header">
+          <h3>📋 Booking History</h3>
+          <select class="form-control" style="width:auto;padding:.4rem .8rem;font-size:.85rem"
+            id="historyFilter" onchange="loadBookingHistory()">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="bookings-list" id="bookingHistoryList">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- ═══ PROFILE PAGE ═══ -->
+      <section class="page-section" id="page-profile">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>👤 My Profile</h3></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="profileName" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="profileEmail" class="form-control" disabled
+                  style="background:var(--gray-50);color:var(--gray-500)" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" id="profilePhone" class="form-control" placeholder="9876543210" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Vehicle Number</label>
+                <input type="text" id="profileVehicle" class="form-control"
+                  style="text-transform:uppercase" placeholder="MH12AB1234" />
+              </div>
+              <button class="btn btn-primary" onclick="updateProfile()">
+                <i class="fas fa-save"></i> Save Changes
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>🔒 Change Password</h3></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <input type="password" id="currentPassword" class="form-control"
+                  placeholder="Enter current password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" id="newPassword" class="form-control"
+                  placeholder="Min. 6 characters" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" id="confirmNewPassword" class="form-control"
+                  placeholder="Re-enter new password" />
+              </div>
+              <button class="btn btn-warning" onclick="changePassword()">
+                <i class="fas fa-key"></i> Change Password
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+</div>
+
+<!-- ═══ QR MODAL ═══ -->
+<div class="modal-overlay hidden" id="qrModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3>🎫 Your Booking QR Code</h3>
+      <button class="modal-close" onclick="closeModal('qrModal')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body text-center">
+      <div class="qr-display-card" style="box-shadow:none;border:none;padding:.5rem">
+        <div class="qr-booking-id" id="qrModalBookingId"></div>
+        <div class="qr-image-wrapper" style="display:inline-block">
+          <img id="qrModalImage" src="" alt="QR Code" />
+        </div>
+        <p style="font-size:.8rem;color:var(--gray-500);margin-top:.5rem">
+          Show this QR code to the guard at entry/exit
+        </p>
+      </div>
+      <div id="qrModalDetails" style="text-align:left;margin-top:1rem"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('qrModal')">Close</button>
+      <button class="btn btn-primary" onclick="printQR()">
+        <i class="fas fa-print"></i> Print
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="../js/utils.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/pages/userDashboard.js"></script>
+</body>
+</html>
